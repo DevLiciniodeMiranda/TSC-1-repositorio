@@ -1,32 +1,35 @@
 import express from 'express';
 import cors from 'cors';
+import { getDatabase } from './config/database.js';
 import missoesRoutes from './routes/missoes.routes.js';
+import personagensRoutes from './routes/personagens.routes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Garante inicialização do banco SQLite ao subir o servidor
+getDatabase();
+
 app.use(cors());
 app.use(express.json());
 
-// Rota de saúde da API
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ servico: 'NextLevel API', status: 'online' });
+  res.status(200).json({ servico: 'NextLevel API', banco: 'sqlite', status: 'online' });
 });
 
-// Rotas do recurso principal
+app.use('/api/personagens', personagensRoutes);
 app.use('/api/missoes', missoesRoutes);
 
-// Rota não encontrada (404)
 app.use((req, res) => {
   res.status(404).json({
     erro: {
       status: 404,
-      mensagem: `Rota ${req.method} ${req.originalUrl} não encontrada.`
+      mensagem: `Rota ${req.method} ${req.originalUrl} não encontrada.`,
+      detalhes: []
     }
   });
 });
 
-// Middleware global de erro interno (500) e JSON inválido (400)
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({
@@ -38,16 +41,23 @@ app.use((err, req, res, next) => {
     });
   }
 
-  console.error(err);
-  res.status(500).json({
+  const status = err.status || 500;
+  const mensagem = err.message || 'Erro interno no servidor da API.';
+  const detalhes = Array.isArray(err.detalhes) ? err.detalhes : [];
+
+  if (status >= 500) {
+    console.error(err);
+  }
+
+  res.status(status).json({
     erro: {
-      status: 500,
-      mensagem: 'Erro interno no servidor da API.',
-      detalhes: []
+      status,
+      mensagem,
+      detalhes
     }
   });
 });
 
 app.listen(PORT, () => {
-  console.log(`NextLevel API rodando em http://localhost:${PORT}`);
+  console.log(`NextLevel API (SQLite) rodando em http://localhost:${PORT}`);
 });

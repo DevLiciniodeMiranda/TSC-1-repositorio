@@ -193,8 +193,8 @@ O projeto será desenvolvido incrementalmente.
 | 05 | Modularização e comunicação assíncrona |
 | 06 | API REST |
 | 07 | Persistência e CRUD com banco de dados |
-| 08 | Organização arquitetural |
-| 09 | Aplicação com framework front-end (React) |
+| 08 | Aplicação com framework front-end (React) |
+| 09 | Organização arquitetural |
 | 10 | Qualidade, versionamento e release candidate |
 
 Cada etapa deverá representar uma evolução do mesmo projeto.
@@ -219,22 +219,37 @@ As versões das etapas serão identificadas preferencialmente por tags:
 
 A documentação do projeto será mantida no diretório: `/docs`
 
-A documentação inicial inclui: `/docs/proposta.md`
-
-Novos documentos serão adicionados conforme as etapas do projeto forem concluídas.
+A documentação por etapas inclui:
+* `/docs/proposta.md`
+* `/docs/etapa-02.md` até `/docs/etapa-08.md` (incluindo evidências em `/docs/evidencias/`)
 
 ## Execução
 
-As instruções de instalação e execução serão adicionadas e atualizadas conforme as tecnologias forem implementadas.
+### Pré-requisitos
+* Node.js 18+ e npm.
 
-A versão inicial do projeto ainda não possui uma aplicação executável completa. Quando o front-end e o back-end forem implementados, esta seção deverá conter:
-* pré-requisitos;
-* instalação das dependências;
-* configuração das variáveis de ambiente;
-* configuração do banco de dados;
-* inicialização do servidor;
-* inicialização do cliente;
-* instruções para utilização da aplicação.
+### 1. Back-end (API REST + SQLite)
+```powershell
+cd server
+npm install
+npm start
+```
+O servidor cria e inicializa automaticamente o banco SQLite (`server/data/nextlevel.db`) e sobe em `http://localhost:3000`.
+
+### 2. Front-end (React + Vite)
+Em outro terminal:
+```powershell
+cd client
+npm install
+npm run dev
+```
+Acesse a aplicação em `http://localhost:5173`. O proxy do Vite redireciona `/api/*` para `http://localhost:3000` (opcionalmente configurável via `VITE_API_URL`).
+
+Para gerar o bundle de produção do front-end:
+```powershell
+cd client
+npm run build
+```
 
 ## Testes
 

@@ -153,6 +153,9 @@ export function atualizarMissaoService(rawId, payload) {
         detalhes.push(`O campo "dificuldade" deve ser uma de: ${DIFICULDADES_VALIDAS.join(', ')}.`);
       } else {
         camposAtualizar.dificuldade = dificuldade;
+        const padrao = RECOMPENSAS_POR_DIFICULDADE[dificuldade];
+        camposAtualizar.recompensa_xp = padrao.xp;
+        camposAtualizar.recompensa_ouro = padrao.ouro;
       }
     }
 
